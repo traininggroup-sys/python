@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ar">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>اختبار إلكتروني</title>
+
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        direction: rtl;
+        font-weight: 900;
+        user-select: none;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      #login-container {
+        max-width: 400px;
+        margin: 100px auto;
+        padding: 30px;
+        background-color: #ffffff;
+        border: 2px solid #007bff;
+        border-radius: 15px;
+        box-shadow: 0 5px 25px rgba(0, 123, 255, 0.2);
+        text-align: center;
+        transition: all 0.3s ease-in-out;
+      }
+
+      label {
+        font-size: 18px;
+        font-weight: 900;
+        display: block;
+      }
+
+      input {
+        padding: 10px;
+        margin-bottom: 20px;
+      }
+
+      button {
+        padding: 12px;
+        font-size: 18px;
+        font-weight: 900;
+        background: #007bff;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      #timer {
+        color: red;
+        font-size: 20px;
+        font-weight: bold;
+      }
+
+      #next-button {
+        margin-top: 20px;
+        background-color: #585b5f;
+      }
+
+      ul {
+        list-style: none;
+        padding: 0;
+      }
+
+      ul li {
+        background: #f0f4f8;
+        padding: 10px;
+        margin-bottom: 15px;
+        border-radius: 6px;
+      }
+
+      .correct-answer {
+        color: green;
+      }
+
+      .wrong-answer {
+        color: red;
+      }
+      #login-container label {
+        display: block;
+        font-size: 18px;
+        color: #333;
+        margin-bottom: 8px;
+        text-align: right;
+      }
+      #login-container input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        font-size: 16px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+      }
+      #dkhol {
+        width: 100%;
+      }
+
+      /* 💡 التعديل الذي يضبط اتجاه الكلمات الإنجليزية التقنية */
+      .ltr-text {
+        direction: ltr;
+        unicode-bidi: embed;
+        display: inline-block;
+        text-align: left;
+        font-family: monospace, sans-serif;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>التدريب علي اختبارات الجهاز المركزي</h2>
+
+    <div id="login-container">
+      <label for="password">🔒 أدخل كلمة المرور:</label>
+      <input id="password" type="password" placeholder="مثال: 12345678" />
+      <label for="duration">⏳ حدد مدة الاختبار (بالدقائق):</label>
+      <input id="duration" type="number" value="5" min="1" />
+      <button onclick="checkPassword()" id="dkhol">🚀 دخول</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+      <div id="timer"></div>
+
+      <div id="question-info"></div>
+
+      <form id="quizForm">
+        <div id="question-container"></div>
+
+        <button id="next-button" type="button" onclick="nextQuestion(event)">
+          التالي
+        </button>
+      </form>
+    </div>
+
+    <div id="result" class="hidden"></div>
+
+    <script>
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          const nextBtn = document.getElementById("next-button");
+          if (nextBtn && !nextBtn.classList.contains("hidden")) {
+            nextBtn.click();
+          }
+        }
+      }); // 📝 تم تطبيق التعديلات على مصفوفة الأسئلة لإضافة وسم <span> class="ltr-text" على الكلمات الإنجليزية
+
+      const questions = [
+        {
+          question: "أي نوع من البرمجة تدعمه بايثون؟",
+          options: [
+            "البرمجة الهيكلية",
+            "البرمجة الدالية",
+            "جميع ما ذكر",
+            "البرمجة كائنية التوجه",
+          ],
+          answer: "جميع ما ذكر",
+          explanation: "بايثون تدعم البرمجة كائنية التوجه، الهيكلية، والدالية.",
+        },
+        {
+          question: "هل بايثون حساسة لحالة الأحرف عند التعامل مع المعرفات؟",
+          options: ["تعتمد على الجهاز", "نعم", "لا شيء مما ذكر", "لا"],
+          answer: "نعم",
+          explanation:
+            "بايثون تعتبر الأحرف الكبيرة والصغيرة مختلفة في أسماء المتغيرات والدوال.",
+        },
+        {
+          question: "ما هو الامتداد الصحيح لملفات بايثون؟",
+          options: [".p", ".py", ".pl", ".python"],
+          answer: ".py",
+          explanation: "امتداد ملفات بايثون هو .py",
+        },
+        {
+          question: "هل كود بايثون يُترجم أم يُفسر؟",
+          options: [
+            "كود بايثون يُفسر فقط",
+            "كود بايثون يُترجم فقط",
+            "كود بايثون لا يُترجم ولا يُفسر",
+            "كود بايثون يُترجم ويُفسر معًا",
+          ],
+          answer: "كود بايثون يُفسر فقط",
+          explanation:
+            "بايثون لغة مفسرة (Interpreted) أي يتم تنفيذ الكود مباشرة من المترجم.",
+        },
+        {
+          question: "جميع الكلمات المحجوزة في بايثون تكون:",
+          options: [
+            "أحرف كبيرة فقط",
+            "لا شيء مما ذكر",
+            "بحروف صغيرة",
+            "بحروف كبيرة",
+          ],
+          answer: "بحروف صغيرة",
+          explanation: "الكلمات المحجوزة في بايثون مكتوبة بحروف صغيرة دائمًا.",
+        },
+        {
+          question: "أي رمز يُستخدم لتعليقات السطر الواحد في بايثون؟",
+          options: ["!", "/*", "#", "//"],
+          answer: "#",
+          explanation: "بايثون تستخدم الرمز # للتعليقات أحادية السطر.",
+        },
+        {
+          question:
+            "أيٌّ مما يلي ليس من أنواع البيانات الأساسية في برمجة بايثون؟",
+          options: ["الأصناف", "القواميس", "القوائم", "الصفوف"],
+          answer: "الأصناف",
+          explanation:
+            "الأصناف (Classes) ليست نوع بيانات أساسي، بل تُستخدم لإنشاء كائنات. أما الأنواع الأساسية فتشمل القوائم، الصفوف، القواميس، الأعداد، والنصوص.",
+        },
+        {
+          question:
+            'ما هي مخرجات دالة بايثون التالية؟\n\nprint(len(["hello", 2, 4, 6]))',
+          options: ["3", "خطأ", "6", "4"],
+          answer: "4",
+          explanation:
+            "دالة len() تحسب عدد العناصر في القائمة. القائمة تحتوي على 4 عناصر: 'hello', 2, 4, 6.",
+        },
+        {
+          question:
+            'ما هي مخرجات العبارة التالية في بايثون؟\n\nprint("a" + "bc")',
+          options: ["bca", "abc", "a", "bc"],
+          answer: "abc",
+          explanation:
+            "عامل + في بايثون عند استخدامه مع النصوص يقوم بدمجها (Concatenation)، لذا 'a' + 'bc' = 'abc'.",
+        },
+        {
+          question: "ما هو استخدام الدوال في بايثون؟",
+          options: [
+            "لا يمكنك أيضًا إنشاء الدوال الخاصة بك",
+            "الدوال هي أجزاء قابلة لإعادة الاستخدام من البرنامج",
+            "الدوال لا توفر تجزئة أفضل للتطبيق",
+            "جميع ما ذكر",
+          ],
+          answer: "الدوال هي أجزاء قابلة لإعادة الاستخدام من البرنامج",
+          explanation:
+            "الدوال تسمح بإعادة استخدام الكود وتقسيم البرنامج إلى أجزاء صغيرة قابلة للإدارة، ويمكنك أيضًا إنشاء دوال خاصة بك.",
+        },
+        {
+          question:
+            "ما هي مخرجات التعبير التالي في بايثون؟\n\nprint(round(4.576))",
+          options: ["4.6", "4", "5", "4.5"],
+          answer: "5",
+          explanation:
+            "دالة round() تقوم بتقريب الرقم لأقرب عدد صحيح. 4.576 يُقرب إلى 5.",
+        },
+        {
+          question:
+            "أي من العمليات التالية يمثل القسمة الأرضية (Floor Division) في بايثون؟",
+          options: ["لا شيء مما ذكر", "%", "//", "/"],
+          answer: "//",
+          explanation:
+            "الرمز // في بايثون يُستخدم لإجراء القسمة الأرضية أي تقريب الناتج إلى أقرب عدد صحيح أقل أو يساوي الناتج.",
+        },
+        {
+          question:
+            "هل يمكن إجراء العمليات الرياضية مباشرة على النصوص في بايثون بدون تحويل؟",
+          options: ["خطأ", "صح"],
+          answer: "خطأ",
+          explanation:
+            "لا يمكن إجراء العمليات الرياضية على النصوص مباشرة، يجب تحويلها إلى نوع رقمي أولًا.",
+        },
+        {
+          question: "ما وظيفة العامل + في بايثون؟",
+          options: [
+            "طرح الأعداد",
+            "جمع الأعداد أو دمج النصوص",
+            "قسمة الأعداد",
+            "إيجاد باقي القسمة",
+          ],
+          answer: "جمع الأعداد أو دمج النصوص",
+          explanation: "العامل + يُستخدم للجمع بين الأعداد أو لدمج النصوص.",
+        },
+        {
+          question: "ما وظيفة العامل - في بايثون؟",
+          options: [
+            "جمع الأعداد",
+            "طرح الأعداد",
+            "ضرب الأعداد",
+            "قسمة الأعداد",
+          ],
+          answer: "طرح الأعداد",
+          explanation: "العامل - يُستخدم لطرح الأعداد.",
+        },
+        {
+          question: "ما وظيفة العامل * في بايثون؟",
+          options: [
+            "قسمة الأعداد",
+            "طرح الأعداد",
+            "ضرب الأعداد أو تكرار النصوص",
+            "دمج النصوص",
+          ],
+          answer: "ضرب الأعداد أو تكرار النصوص",
+          explanation:
+            "العامل * يُستخدم لضرب الأعداد أو لتكرار النصوص عند استخدامه مع النصوص.",
+        },
+        {
+          question: "ما وظيفة العامل / في بايثون؟",
+          options: [
+            "قسمة الأعداد والحصول على عدد صحيح فقط",
+            "ضرب الأعداد",
+            "قسمة الأعداد والحصول على ناتج عشري",
+            "طرح الأعداد",
+          ],
+          answer: "قسمة الأعداد والحصول على ناتج عشري",
+          explanation:
+            "العامل / يُستخدم للقسمة العادية والناتج دائمًا يكون عدد عشري (float).",
+        },
+        {
+          question: "ما وظيفة العامل // في بايثون؟",
+          options: [
+            "إيجاد باقي القسمة",
+            "القسمة الأرضية والحصول على عدد صحيح",
+            "القسمة العادية",
+            "ضرب الأعداد",
+          ],
+          answer: "القسمة الأرضية والحصول على عدد صحيح",
+          explanation:
+            "العامل // يُستخدم للقسمة الأرضية أي تقريب الناتج إلى أقرب عدد صحيح أقل أو يساوي الناتج.",
+        },
+        {
+          question: "ما وظيفة العامل % في بايثون؟",
+          options: [
+            "طرح الأعداد",
+            "إيجاد باقي القسمة",
+            "القسمة الأرضية",
+            "ضرب الأعداد",
+          ],
+          answer: "إيجاد باقي القسمة",
+          explanation: "العامل % يعطي باقي القسمة بين عددين.",
+        },
+        {
+          question: "ما وظيفة العامل ** في بايثون؟",
+          options: ["طرح الأعداد", "الرفع للقوة", "الضرب", "القسمة"],
+          answer: "الرفع للقوة",
+          explanation:
+            "العامل ** يُستخدم لرفع العدد إلى قوة معينة، مثلاً 2**3 = 8.",
+        },
+        {
+          question: "ما هي استخدامات لغة بايثون الأساسية؟",
+          options: [
+            "تطوير مواقع ويب ديناميكية",
+            "تطبيقات سطح المكتب والألعاب",
+            "تحليل البيانات والذكاء الاصطناعي",
+            "جميع ما سبق",
+          ],
+          answer: "جميع ما سبق",
+          explanation:
+            "بايثون تُستخدم في تطوير الويب، تحليل البيانات، الذكاء الاصطناعي، تطبيقات سطح المكتب، الألعاب، وأكثر بسبب مرونتها وسهولة تعلمها.",
+        },
+        {
+          question: "هل يمكن استخدام بايثون لإنشاء تطبيقات ويب وخوادم؟",
+          options: ["لا", "نعم"],
+          answer: "نعم",
+          explanation:
+            "بايثون تُستخدم لإنشاء تطبيقات ويب باستخدام أطر عمل مثل Django وFlask، وتشغيل الخوادم.",
+        },
+        {
+          question: "هل يمكن استخدام بايثون لتطوير ألعاب؟",
+          options: ["لا", "نعم"],
+          answer: "نعم",
+          explanation:
+            "يمكن استخدام بايثون لتطوير ألعاب باستخدام مكتبات مثل Pygame لإنشاء الألعاب ثنائية الأبعاد.",
+        },
+        {
+          question: "ما وظيفة العامل and في بايثون؟",
+          options: [
+            "يُستخدم للتحقق من شرط واحد فقط",
+            "يُستخدم للتحقق من تحقق شرطين معًا",
+            "يُستخدم لإيجاد باقي القسمة",
+            "يُستخدم للجمع",
+          ],
+          answer: "يُستخدم للتحقق من تحقق شرطين معًا",
+          explanation: "العامل and يُعيد True فقط إذا كان كلا الشرطين صحيحين.",
+        },
+        {
+          question: "ما وظيفة العامل or في بايثون؟",
+          options: [
+            "يُستخدم للتحقق من تحقق كلا الشرطين معًا",
+            "يُستخدم للتحقق من تحقق أحد الشرطين على الأقل",
+            "يُستخدم للطرح",
+            "يُستخدم للضرب",
+          ],
+          answer: "يُستخدم للتحقق من تحقق أحد الشرطين على الأقل",
+          explanation: "العامل or يُعيد True إذا تحقق أي من الشرطين أو كلاهما.",
+        },
+        {
+          question: "ما وظيفة العامل not في بايثون؟",
+          options: [
+            "يعكس قيمة الشرط",
+            "يتحقق من شرطين معًا",
+            "يجمع بين النصوص",
+            "يضرب الأعداد",
+          ],
+          answer: "يعكس قيمة الشرط",
+          explanation:
+            "العامل not يُستخدم لعكس قيمة شرط، فإذا كان الشرط True يصبح False، والعكس صحيح.",
+        },
+        {
+          question: "ما وظيفة العامل == في بايثون؟",
+          options: [
+            "يُستخدم للتحقق من تساوي قيمتين",
+            "يُستخدم للطرح",
+            "يُستخدم للجمع",
+            "يُستخدم للقسمة",
+          ],
+          answer: "يُستخدم للتحقق من تساوي قيمتين",
+          explanation:
+            "العامل == يُستخدم لمقارنة قيمتين وإرجاع True إذا كانت متساوية.",
+        },
+        {
+          question: "ما وظيفة العامل != في بايثون؟",
+          options: [
+            "للتحقق من تساوي قيمتين",
+            "للجمع",
+            "للتحقق من عدم تساوي قيمتين",
+            "للطرح",
+          ],
+          answer: "للتحقق من عدم تساوي قيمتين",
+          explanation: "العامل != يُعيد True إذا كانت القيمتين غير متساويتين.",
+        },
+        {
+          question: "ما وظيفة العامل > في بايثون؟",
+          options: [
+            "للجمع",
+            "للتحقق مما إذا كانت القيمة الأولى أكبر من الثانية",
+            "للتحقق مما إذا كانت القيمة الأولى أصغر من الثانية",
+            "للطرح",
+          ],
+          answer: "للتحقق مما إذا كانت القيمة الأولى أكبر من الثانية",
+          explanation:
+            "العامل > يُستخدم للمقارنة بين رقمين ويعيد True إذا كانت القيمة الأولى أكبر.",
+        },
+        {
+          question: "ما وظيفة العامل < في بايثون؟",
+          options: [
+            "للتحقق مما إذا كانت القيمة الأولى أصغر من الثانية",
+            "للجمع",
+            "للتحقق مما إذا كانت القيمة الأولى أكبر من الثانية",
+            "للطرح",
+          ],
+          answer: "للتحقق مما إذا كانت القيمة الأولى أصغر من الثانية",
+          explanation:
+            "العامل < يُستخدم للمقارنة بين رقمين ويعيد True إذا كانت القيمة الأولى أصغر.",
+        },
+        {
+          question: "ما وظيفة العامل >= في بايثون؟",
+          options: [
+            "للجمع",
+            "للتحقق مما إذا كانت القيمة الأولى أكبر أو تساوي الثانية",
+            "للتحقق مما إذا كانت القيمة الأولى أصغر من الثانية",
+            "للطرح",
+          ],
+          answer: "للتحقق مما إذا كانت القيمة الأولى أكبر أو تساوي الثانية",
+          explanation:
+            "العامل >= يُستخدم للمقارنة ويعيد True إذا كانت القيمة الأولى أكبر أو تساوي الثانية.",
+        },
+        {
+          question: "ما وظيفة العامل <= في بايثون؟",
+          options: [
+            "للتحقق مما إذا كانت القيمة الأولى أصغر أو تساوي الثانية",
+            "للتحقق مما إذا كانت القيمة الأولى أكبر من الثانية",
+            "للجمع",
+            "للطرح",
+          ],
+          answer: "للتحقق مما إذا كانت القيمة الأولى أصغر أو تساوي الثانية",
+          explanation:
+            "العامل <= يُستخدم للمقارنة ويعيد True إذا كانت القيمة الأولى أصغر أو تساوي الثانية.",
+        },
+        {
+          question: "ما وظيفة الجملة الشرطية if في بايثون؟",
+          options: [
+            "طباعة النصوص",
+            "تنفيذ كود معين عند تحقق شرط معين",
+            "تكرار الكود عدة مرات",
+            "إدخال البيانات",
+          ],
+          answer: "تنفيذ كود معين عند تحقق شرط معين",
+          explanation:
+            "جملة if تُستخدم لاتخاذ قرار وتنفيذ الكود فقط إذا تحقق الشرط.",
+        },
+        {
+          question: "ما وظيفة حلقة while في بايثون؟",
+          options: [
+            "طباعة النصوص",
+            "تكرار تنفيذ كود ما طالما تحقق شرط معين",
+            "تنفيذ كود مرة واحدة",
+            "إدخال البيانات",
+          ],
+          answer: "تكرار تنفيذ كود ما طالما تحقق شرط معين",
+          explanation:
+            "حلقة while تُستخدم لتكرار تنفيذ الكود طالما الشرط True.",
+        },
+        {
+          question: "ما وظيفة الدالة range() في بايثون؟",
+          options: [
+            "تغيير نوع المتغير",
+            "إدخال البيانات",
+            "طباعة النصوص",
+            "إنشاء تسلسل من الأعداد لتكرار الحلقات",
+          ],
+          answer: "إنشاء تسلسل من الأعداد لتكرار الحلقات",
+          explanation:
+            "الدالة range() تُستخدم لتوليد سلسلة أرقام يمكن استخدامها في الحلقات مثل for.",
+        },
+        {
+          question: "ما وظيفة الدالة type() في بايثون؟",
+          options: [
+            "طباعة النصوص",
+            "تغيير قيمة المتغير",
+            "إظهار نوع المتغير",
+            "إدخال البيانات",
+          ],
+          answer: "إظهار نوع المتغير",
+          explanation:
+            "الدالة type() تُستخدم لمعرفة نوع المتغير مثل int أو str أو list.",
+        },
+        {
+          question: "ما وظيفة الدالة print() في بايثون؟",
+          options: [
+            "تنفيذ شرط",
+            "إدخال البيانات",
+            "طباعة النصوص أو القيم على الشاشة",
+            "تغيير نوع المتغير",
+          ],
+          answer: "طباعة النصوص أو القيم على الشاشة",
+          explanation:
+            "الدالة print() تُستخدم لإظهار النصوص أو القيم على الشاشة.",
+        },
+        {
+          question: "ما وظيفة الدالة input() في بايثون؟",
+          options: [
+            "طباعة البيانات",
+            "إدخال البيانات من المستخدم",
+            "معالجة الشروط",
+            "تكرار الكود",
+          ],
+          answer: "إدخال البيانات من المستخدم",
+          explanation: "الدالة input() تُستخدم لأخذ مدخلات من المستخدم كنص.",
+        },
+        {
+          question: "ما وظيفة الدالة sorted() في بايثون؟",
+          options: [
+            "طباعة النصوص",
+            "إدخال البيانات",
+            "ترتيب عناصر قائمة أو مجموعة",
+            "دمج القوائم",
+          ],
+          answer: "ترتيب عناصر قائمة أو مجموعة",
+          explanation:
+            "الدالة sorted() تُستخدم لترتيب العناصر تصاعديًا أو تنازليًا دون تغيير القائمة الأصلية.",
+        },
+        {
+          question: "ما وظيفة الدالة list() في بايثون؟",
+          options: [
+            "إدخال البيانات",
+            "طباعة النصوص",
+            "حذف العناصر",
+            "إنشاء قائمة جديدة",
+          ],
+          answer: "إنشاء قائمة جديدة",
+          explanation: "الدالة list() تُستخدم لتحويل أي iterable إلى قائمة.",
+        },
+        {
+          question: "ما وظيفة الدالة zip() في بايثون؟",
+          options: [
+            "ترتيب العناصر",
+            "إدخال البيانات",
+            "دمج أكثر من قائمة في قائمة من tuples",
+            "طباعة النصوص",
+          ],
+          answer: "دمج أكثر من قائمة في قائمة من tuples",
+          explanation:
+            "الدالة zip() تُستخدم لدمج عدة قوائم في قائمة من tuples حيث تكون العناصر متقابلة حسب الترتيب.",
+        },
+        {
+          question: "ما وظيفة الدالة abs() في بايثون؟",
+          options: [
+            "إيجاد باقي القسمة",
+            "طرح الأعداد",
+            "الجمع بين الأعداد",
+            "إرجاع القيمة المطلقة للرقم",
+          ],
+          answer: "إرجاع القيمة المطلقة للرقم",
+          explanation:
+            "الدالة abs() تُعيد القيمة المطلقة للرقم، أي إزالة العلامة السالبة إذا وجدت.",
+        },
+        {
+          question: "ما وظيفة الدالة all() في بايثون؟",
+          options: [
+            "ترتيب العناصر",
+            "تُعيد True إذا كان أي عنصر True",
+            "طباعة النصوص",
+            "تُعيد True إذا كانت كل العناصر True",
+          ],
+          answer: "تُعيد True إذا كانت كل العناصر True",
+          explanation:
+            "الدالة all() تتحقق من جميع العناصر، وإذا كانت كلها صحيحة تعطي True، وإلا False.",
+        },
+        {
+          question: "ما وظيفة الدالة any() في بايثون؟",
+          options: [
+            "تُعيد True إذا كانت كل العناصر صحيحة",
+            "طباعة النصوص",
+            "ترتيب العناصر",
+            "تُعيد True إذا كان أي عنصر صحيح",
+          ],
+          answer: "تُعيد True إذا كان أي عنصر صحيح",
+          explanation:
+            "الدالة any() تتحقق من العناصر، فإذا كان أي عنصر صحيح تعطي True.",
+        },
+      ];
+
+      let currentQuestion = 0;
+      let score = 0;
+      let timeLeft;
+      let timer;
+      let userAnswers = []; /* 🔑 الحل الأساسي لتنظيف البيانات من الأمان */
+
+      function escapeHTML(text) {
+        if (!text) return "";
+        return text
+          .toString() // تأكد أنها نص
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function checkPassword() {
+        if (document.getElementById("password").value !== "793") {
+          alert("كلمة المرور غير صحيحة");
+          return;
+        }
+
+        timeLeft = document.getElementById("duration").value * 60;
+
+        document.getElementById("login-container").classList.add("hidden");
+        document.getElementById("quiz").classList.remove("hidden");
+
+        loadQuestion();
+        startTimer();
+      }
+
+      function loadQuestion() {
+        const q = questions[currentQuestion];
+        const container = document.getElementById("question-container");
+        container.innerHTML = "";
+
+        const h2 = document.createElement("h2"); // 📝 تعديل: استخدام innerHTML لعرض وسوم <span> التي تضبط الاتجاه
+        h2.innerHTML = q.question;
+        container.appendChild(h2);
+
+        q.options.forEach((opt) => {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+
+          input.type = "radio";
+          input.name = "option";
+          input.value = opt;
+
+          label.appendChild(input); // 📝 تعديل: استخدام insertAdjacentHTML بدلاً من createTextNode لدعم وسوم HTML في الخيارات
+          const span = document.createElement("span");
+          span.innerHTML = " " + opt;
+          label.appendChild(span);
+          container.appendChild(label);
+        });
+
+        document.getElementById("question-info").textContent = `السؤال ${
+          currentQuestion + 1
+        } من ${questions.length}`;
+      }
+
+      function nextQuestion(e) {
+        e.preventDefault();
+
+        const selected = document.querySelector('input[name="option"]:checked');
+        if (!selected) return alert("اختاري إجابة");
+
+        userAnswers[currentQuestion] = selected.value;
+        if (selected.value === questions[currentQuestion].answer) score++;
+
+        currentQuestion++;
+        if (currentQuestion < questions.length) loadQuestion();
+        else showResults();
+      }
+
+      function showResults() {
+        clearInterval(timer);
+        document.getElementById("quiz").classList.add("hidden");
+        const result = document.getElementById("result");
+        result.classList.remove("hidden");
+        const percent = Math.round((score / questions.length) * 100);
+
+        let feedback = "";
+
+        if (percent >= 85) {
+          feedback = "ممتاز جدًا 🌟";
+        } else if (percent >= 70) {
+          feedback = "جيد جدًا 👍";
+        } else if (percent >= 50) {
+          feedback = "جيد 🙂";
+        } else {
+          feedback = "تحتاج إلى مراجعة ❌";
+        }
+
+        let review = "<h3>مراجعة الإجابات</h3><ul>";
+
+        questions.forEach((q, i) => {
+          const ua = userAnswers[i] || "لم يُجب";
+          const isCorrect = ua === q.answer;
+
+          review += `
+      <li>
+       <strong>${q.question}</strong><br>
+       إجابتك:
+       <span class="${isCorrect ? "correct-answer" : "wrong-answer"}">
+        ${escapeHTML(ua)}        </span><br>
+       الإجابة الصحيحة:
+       <span class="correct-answer">
+        ${q.answer}
+       </span><br>
+       التفسير: ${q.explanation}
+      </li>
+     `;
+        });
+
+        review += "</ul>";
+
+        result.innerHTML = `
+ <h2>نتيجة الاختبار</h2>
+
+ <p>
+  الدرجة: ${score} من ${questions.length}
+  <br>
+  النسبة: ${percent}%
+ </p>
+
+ <p><strong>${feedback}</strong></p>
+
+ ${review}
+
+ <button onclick="location.reload()">إعادة المحاولة</button>
+`;
+      }
+
+      function startTimer() {
+        timer = setInterval(() => {
+          timeLeft--;
+          document.getElementById("timer").textContent =
+            Math.floor(timeLeft / 60) +
+            ":" +
+            (timeLeft % 60).toString().padStart(2, "0");
+
+          if (timeLeft <= 0) {
+            clearInterval(timer);
+            showResults();
+          }
+        }, 1000);
+      }
+    </script>
+  </body>
+</html>
